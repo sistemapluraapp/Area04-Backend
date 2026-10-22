@@ -3,6 +3,7 @@ import { avaliarResposta, baixarArquivoInscricao, concluirAnalise, lembreteRenov
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { requireAuth } from './middleware/auth'
+import { limitarPorIp } from './lib/limite'
 import { signup, login, refresh } from './routes/auth'
 import { indicadores } from './routes/indicadores'
 import { estatisticas, estatisticasPorAno, estatisticasLoginsPorDia } from './routes/estatisticas'
@@ -68,6 +69,12 @@ import type { AppEnv, Bindings } from './types'
 const app = new Hono<AppEnv>()
 
 app.use('*', cors())
+
+// Limite de tentativas por IP (lib/limite.ts)
+app.use('/auth/login', limitarPorIp('auth'))
+app.use('/auth/esqueci-senha', limitarPorIp('auth'))
+app.use('/auth/redefinir-senha', limitarPorIp('auth'))
+app.use('/convites-admin/*', limitarPorIp('auth'))
 
 app.onError((err, c) => {
   console.error('Erro não tratado:', err)

@@ -40,6 +40,15 @@ AREA01_BACKEND_URL = "https://area01-backend.sistemapluraapp.workers.dev"
 #   RESEND_API_KEY      — chave da API do Resend para envio de e-mails
 #   SEND_EMAIL_HOOK_SECRET — (opcional) segredo do Send Email Hook do grupo.01
 
+
+# Limite de tentativas por IP (src/lib/limite.ts): 20 por minuto em login,
+# cadastro, senha e convites. namespace_id é único por Worker na conta.
+[[unsafe.bindings]]
+name = "LIMITE"
+type = "ratelimit"
+namespace_id = "1104"
+simple = { limit = 20, period = 60 }
+
 # Ambiente de teste (branches claude/clever-knuth-bx0368 e claude/stoic-babbage-0gea8e): Worker separado,
 # area04-backend-teste, sem a tarefa agendada (o cron fica só na produção).
 # Publicado por .github/workflows/deploy-teste.yml
@@ -69,3 +78,9 @@ AREA01_BACKEND_URL = "https://area01-backend-teste.sistemapluraapp.workers.dev"
 [[env.teste.r2_buckets]]
 binding = "CERTIFICACOES"
 bucket_name = "plura-certificacoes-teste"
+
+[[env.teste.unsafe.bindings]]
+name = "LIMITE"
+type = "ratelimit"
+namespace_id = "2104"
+simple = { limit = 20, period = 60 }
