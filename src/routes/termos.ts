@@ -3,13 +3,15 @@ import { getDb } from '../lib/db'
 import type { AppEnv } from '../types'
 
 // Termos e condições exibidos nos cadastros, na criação de páginas e na
-// inscrição em certificações. Sem versionamento: vale sempre o texto atual.
+// inscrição em certificações (categoria 'aceite'), e documentos públicos do
+// rodapé de plura.app.br (categoria 'documento': Termos de Uso, Política de
+// Privacidade e Política de Cookies). Sem versionamento: vale sempre o texto atual.
 
-const COLUNAS = 'chave, nome, descricao, titulo, conteudo_html, atualizado_em, atualizado_por'
+const COLUNAS = 'chave, nome, descricao, categoria, ordem, titulo, conteudo_html, atualizado_em, atualizado_por'
 
 export async function listarTermos(c: Context<AppEnv>) {
   const sql = getDb(c.env)
-  const termos = await sql`select ${sql.unsafe(COLUNAS)} from termos order by nome`
+  const termos = await sql`select ${sql.unsafe(COLUNAS)} from termos order by categoria desc, ordem, nome`
   return c.json({ termos })
 }
 
